@@ -52,8 +52,18 @@ function saveLearned(list) {
 }
 function allGames() {
   const learned = loadLearned();
-  const names = new Set(ALL_GAMES.map(g => g[0]));
-  return [...ALL_GAMES, ...learned.filter(g => !names.has(g[0]))];
+  const extras = [
+    ...(typeof GAMES_EXTRA_A !== "undefined" ? GAMES_EXTRA_A : []),
+    ...(typeof GAMES_EXTRA_B !== "undefined" ? GAMES_EXTRA_B : []),
+    ...(typeof GAMES_EXTRA_C !== "undefined" ? GAMES_EXTRA_C : []),
+  ];
+  const seen = new Set();
+  const merged = [...ALL_GAMES, ...extras, ...learned].filter(g => {
+    if (seen.has(g[0])) return false;
+    seen.add(g[0]);
+    return true;
+  });
+  return merged;
 }
 function refreshCounts() {
   const n = allGames().length;
@@ -101,20 +111,10 @@ function toast(msg) {
 }
 
 // --- ゲーム状態 ---
-let limit = 20;
 let engine = null;
 let currentQ = null;
 let currentGuess = null;
 let finished = null; // {win, game, questions, guesses}
-
-document.querySelectorAll(".mode-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("selected"));
-    btn.classList.add("selected");
-    limit = Number(btn.dataset.limit);
-    beep(660, 0.06);
-  });
-});
 
 $("btn-start").addEventListener("click", startGame);
 $("btn-again").addEventListener("click", () => { refreshCounts(); show("screen-start"); });
@@ -136,17 +136,19 @@ function askNext(reaction) {
   const rank = engine.ranking();
   const top = rank[0];
   const asked = engine.asked.length;
+  // 上限なし: 候補がほぼ1本に絞れる（自信92%以上）まで質問し続ける
   const shouldGuess =
-    (asked >= 6 && top.prob >= 0.62) ||
-    (asked >= Math.floor(limit * 0.6) && top.prob >= 0.45) ||
-    asked >= limit;
+    (asked >= 5 && top.prob >= 0.92) ||
+    asked >= 45;
   if (shouldGuess) return makeGuess();
   currentQ = engine.nextQuestion();
   if (!currentQ) return makeGuess();
-  $("q-number").textContent = `質問 ${asked + 1} / ${limit}`;
+  $("q-number").textContent = `質問 ${asked + 1}`;
   const eff = Math.max(1, Math.round(engine.effectiveCandidates()));
   $("q-candidates").textContent = `候補 約${eff}本`;
-  $("progress-bar").style.width = `${(asked / limit) * 100}%`;
+  const total = engine.games.length;
+  const prog = Math.min(100, Math.max(0, (1 - Math.log(Math.max(1, eff)) / Math.log(total)) * 100));
+  $("progress-bar").style.width = `${prog}%`;
   const pct = Math.round(top.prob * 100);
   $("confidence-bar").style.width = `${pct}%`;
   $("confidence-pct").textContent = `${pct}%`;
@@ -202,7 +204,7 @@ $("btn-correct").addEventListener("click", () => {
 $("btn-wrong").addEventListener("click", () => {
   buzz();
   engine.rejectGuess(currentGuess.index);
-  if (engine.guesses >= 3 || engine.asked.length >= limit) {
+  if (engine.guesses >= 5 || engine.asked.length >= 50) {
     finished = { win: false, game: null, questions: engine.asked.length, guesses: engine.guesses };
     showResult();
   } else {

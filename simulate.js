@@ -1,26 +1,32 @@
-const { QUESTIONS, ALL_GAMES } = require("./games.js");
+const { QUESTIONS, ALL_GAMES: BASE } = require("./games.js");
+let ALL_GAMES = [...BASE];
+for (const f of ["./extra_a.js","./extra_b.js","./extra_c.js"]) {
+  try { const m = require(f); ALL_GAMES.push(...Object.values(m)[0]); } catch(e) {}
+}
+// 重複除去（タイトル一致は先勝ち）
+const seen=new Set(); ALL_GAMES = ALL_GAMES.filter(g=>{ if(seen.has(g[0])) return false; seen.add(g[0]); return true; });
 const { Engine, hasAttr } = require("./engine.js");
 
+const SHARED_ATTR = new Engine(ALL_GAMES, QUESTIONS).attr;
 function simulate(targetIdx, opts = {}) {
-  const maxQ = opts.maxQ || 30;
+  const maxQ = opts.maxQ || 50;
   const noise = opts.noise || 0; // 答えを間違える確率
   const unknownRate = opts.unknownRate || 0;
   const rng = opts.rng || Math.random;
-  const eng = new Engine(ALL_GAMES, QUESTIONS);
+  const eng = new Engine(ALL_GAMES, QUESTIONS, { attr: SHARED_ATTR });
   const target = ALL_GAMES[targetIdx];
   let guesses = [];
   while (eng.asked.length < maxQ) {
     const rank = eng.ranking();
     const top = rank[0];
     const shouldGuess =
-      (eng.asked.length >= 6 && top.prob >= 0.62) ||
-      (eng.asked.length >= 12 && top.prob >= 0.45) ||
-      eng.asked.length >= 20;
+      (eng.asked.length >= 5 && top.prob >= 0.92) ||
+      eng.asked.length >= 45;
     if (shouldGuess) {
       guesses.push({ name: top.game[0], prob: top.prob, atQ: eng.asked.length });
       if (top.index === targetIdx) return { ok: true, questions: eng.asked.length, guesses, rank: rank.slice(0,5) };
       eng.rejectGuess(top.index);
-      if (guesses.length >= 3) break;
+      if (guesses.length >= 5) break;
       continue;
     }
     const q = eng.nextQuestion();
@@ -47,7 +53,7 @@ function run(label, opts) {
   const n = ALL_GAMES.length;
   console.log(`\n=== ${label} (全${n}本) ===`);
   console.log(`1回目の推測で的中: ${ok1}/${n} (${(ok1/n*100).toFixed(1)}%)`);
-  console.log(`3回以内に的中:     ${okAny}/${n} (${(okAny/n*100).toFixed(1)}%)`);
+  console.log(`5回以内に的中:     ${okAny}/${n} (${(okAny/n*100).toFixed(1)}%)`);
   console.log(`的中時の平均質問数: ${(qSum/Math.max(1,okAny)).toFixed(1)}問`);
   if (fails.length) {
     console.log(`外れた ${fails.length}本:`);
@@ -69,7 +75,7 @@ if (badTags.size) console.log("質問のないタグ:", [...badTags]);
 // 一度も使われない質問
 const used = new Set();
 for (const g of ALL_GAMES) for (const t of g[4].split(/\s+/)) used.add(t);
-const unusedQ = QUESTIONS.filter(q=>!used.has(q[0]) && q[0]!=="retro" && q[0]!=="recent").map(q=>q[0]);
+const unusedQ = QUESTIONS.filter(q=>!used.has(q[0]) && !/^(retro|recent|year|maker_)/.test(q[0])).map(q=>q[0]);
 if (unusedQ.length) console.log("どのゲームにも無いタグの質問:", unusedQ);
 
 run("正直に答える", {});
@@ -85,4 +91,4 @@ for (let t = 0; t < 5; t++) {
   }
 }
 console.log(`\n=== 曖昧な回答あり（間違い8%・わからない10%） ${trials}試行 ===`);
-console.log(`3回以内に的中: ${(okAny/trials*100).toFixed(1)}%  平均質問数: ${(qSum/okAny).toFixed(1)}問`);
+console.log(`5回以内に的中: ${(okAny/trials*100).toFixed(1)}%  平均質問数: ${(qSum/okAny).toFixed(1)}問`);

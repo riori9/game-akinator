@@ -101,6 +101,21 @@ const QUESTIONS = [
  ["superhero","ヒーローや超能力者が出ますか？"],
  ["time_travel","時間移動やタイムリープがありますか？"],
  ["death_loop","死んで同じ時間を繰り返す仕組みがありますか？"],
+ // 以下は発売年・メーカーから自動判定される質問
+ ["year2000","2000年以降に発売されたゲームですか？"],
+ ["year2010","2010年以降に発売されたゲームですか？"],
+ ["year2018","2018年以降に発売されたゲームですか？"],
+ ["maker_square","スクウェア・エニックス（旧スクウェア／エニックス含む）のゲームですか？"],
+ ["maker_capcom","カプコンのゲームですか？"],
+ ["maker_sega","セガ／アトラスのゲームですか？"],
+ ["maker_bandai","バンダイナムコのゲームですか？"],
+ ["maker_konami","コナミのゲームですか？"],
+ ["maker_koei","コーエーテクモのゲームですか？"],
+ ["maker_sony","ソニー（PlayStation系スタジオ）のゲームですか？"],
+ ["maker_ubisoft","Ubisoftのゲームですか？"],
+ ["maker_ea","EA（エレクトロニック・アーツ）のゲームですか？"],
+ ["maker_microsoft","Microsoft／Xbox系スタジオのゲームですか？"],
+ ["maker_rockstar","Rockstar Gamesのゲームですか？"],
 ];
 
 const GAMES = [
