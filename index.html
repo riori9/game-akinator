@@ -3,10 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ゲームアキネイター | バグ魔人がゲームを当てる</title>
-<meta name="description" content="思い浮かべたゲームタイトルを、バグ魔人が質問だけで当てます。収録239本、スマホ対応。">
-<meta property="og:title" content="ゲームアキネイター">
-<meta property="og:description" content="思い浮かべたゲームを質問だけで当てる。何問で当てられるか挑戦してみて。">
+<title>ゲームアキネイター | 思い浮かべたゲームを質問で当てる無料ブラウザゲーム</title>
+<meta name="description" content="ゲームアキネイターは、思い浮かべたゲームタイトルをバグ魔人が質問だけで当てる無料ブラウザゲーム。マリオ・ポケモン・GTA・原神・エルデンリングなど収録239本。登録不要、スマホ対応。何問で当てられるか挑戦してみて。">
+<meta name="keywords" content="ゲームアキネイター,アキネイター,ゲーム当て,20の質問,ブラウザゲーム,無料ゲーム,クイズ">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://riori9.github.io/game-akinator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ゲームアキネイター">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://riori9.github.io/game-akinator/">
+<meta property="og:title" content="ゲームアキネイター | 思い浮かべたゲームを質問で当てる">
+<meta property="og:description" content="思い浮かべたゲームを質問だけで当てる無料ブラウザゲーム。収録239本、何問で当てられるか挑戦してみて。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ゲームアキネイター">
+<meta name="twitter:description" content="思い浮かべたゲームタイトルを質問だけで当てる。収録239本、登録不要。">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ゲームアキネイター",
+  "alternateName": "Game Akinator",
+  "url": "https://riori9.github.io/game-akinator/",
+  "description": "思い浮かべたゲームタイトルを、バグ魔人が質問だけで当てる無料ブラウザゲーム。収録239本。",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ja",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "ゲームアキネイターとは何ですか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "思い浮かべたゲームタイトルを、魔人が「はい／いいえ」などの質問だけで当てる無料ブラウザゲームです。マリオ、ポケモン、GTA、原神、エルデンリングなど239本を収録しています。" } },
+    { "@type": "Question", "name": "遊ぶのに登録やインストールは必要ですか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不要です。ブラウザで開くだけで、スマホでもPCでも無料で遊べます。" } },
+    { "@type": "Question", "name": "収録されていないゲームを思い浮かべたらどうなりますか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "魔人が降参したら、正解を教えることができます。教えたゲームはその端末に保存され、次回から候補に入ります。" } }
+  ]
+}
+</script>
 <meta name="theme-color" content="#171233">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%237c5cff'/%3E%3Ccircle cx='38' cy='50' r='7' fill='%23fff'/%3E%3Ccircle cx='62' cy='50' r='7' fill='%23fff'/%3E%3Cpath d='M35 25 Q25 5 12 8 M65 25 Q75 5 88 8' stroke='%23ffd166' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -15,7 +53,7 @@
 <div class="stars" aria-hidden="true"></div>
 <main class="wrap">
   <header class="topbar">
-    <div class="logo">🎮 ゲームアキネイター</div>
+    <h1 class="logo">🎮 ゲームアキネイター</h1>
     <div class="top-actions">
       <button id="btn-list" class="chip-btn" type="button">収録一覧</button>
       <button id="btn-sound" class="chip-btn" type="button" aria-label="音のオンオフ">🔊</button>
@@ -32,7 +70,7 @@
       </div>
     </div>
     <div class="card">
-      <h1>遊び方</h1>
+      <h2 class="card-title">遊び方</h2>
       <ol class="howto">
         <li>好きなゲームタイトルを1本思い浮かべる</li>
         <li>質問に「はい／いいえ」などで答える</li>
@@ -46,6 +84,16 @@
       </div>
       <button id="btn-start" class="primary-btn" type="button">思い浮かべた！ スタート</button>
       <p class="note center" id="learned-note"></p>
+    </div>
+    <div class="card seo-card">
+      <h2>ゲームアキネイターとは？</h2>
+      <p>ゲームアキネイターは、あなたが思い浮かべた<strong>ゲームタイトル</strong>を、バグ魔人が質問だけで当てる無料ブラウザゲームです。「日本のゲームですか？」「オープンワールドですか？」「銃で撃ち合いますか？」といった質問に答えていくと、候補がどんどん絞られていきます。</p>
+      <p>収録は<strong>239本</strong>。スーパーマリオ、ポケットモンスター、ゼルダの伝説、ドラゴンクエスト、ファイナルファンタジー、モンスターハンター、原神、ウマ娘、GTA5、マインクラフト、フォートナイト、エルデンリング、太鼓の達人、テトリス、将棋まで、家庭用・PC・スマホ・アーケードの有名タイトルを幅広く収録しています。</p>
+      <h2>よくある質問</h2>
+      <details><summary>登録やインストールは必要ですか？</summary><p>不要です。このページを開くだけで、スマホでもPCでも無料で遊べます。</p></details>
+      <details><summary>答えが分からない質問があったら？</summary><p>「わからない」や「たぶん、はい」で大丈夫です。曖昧な答えでも魔人が推測を続けます。</p></details>
+      <details><summary>収録されていないゲームだったら？</summary><p>魔人が降参したら、正解を教えることができます。教えたゲームはあなたの端末に保存され、次回から候補に入ります。</p></details>
+      <details><summary>何問くらいで当たりますか？</summary><p>シミュレーションでは平均約9問で当てています。マイナーなタイトルほど質問が増えます。</p></details>
     </div>
     <p class="foot-note">※ 非公式のファンメイドです。各ゲームの権利は各メーカーに帰属します。</p>
   </section>
@@ -127,7 +175,7 @@
   <!-- 教える画面（負けた時） -->
   <section id="screen-teach" class="screen hidden">
     <div class="card">
-      <h1>正解を教えてくれ</h1>
+      <h2 class="card-title">正解を教えてくれ</h2>
       <p class="note">教えてもらったゲームはこの端末に覚えて、次から候補に入れるぞ。</p>
       <label class="field">ゲームタイトル
         <input id="teach-title" type="text" placeholder="例：ぼくの好きなゲーム" maxlength="60">

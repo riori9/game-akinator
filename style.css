@@ -151,3 +151,12 @@ body{
   .bubble-main{font-size:17px}
   .guess-title{font-size:25px}
 }
+.logo{margin:0}
+.card-title{font-size:18px;margin:0 0 12px}
+.seo-card{margin-top:16px;line-height:1.85;font-size:14.5px;color:#e6e0ff}
+.seo-card h2{font-size:17px;margin:18px 0 8px;color:var(--accent)}
+.seo-card h2:first-child{margin-top:0}
+.seo-card p{margin:8px 0}
+.seo-card details{border-top:1px dashed var(--border);padding:10px 0}
+.seo-card summary{cursor:pointer;font-weight:700}
+.seo-card details p{color:var(--muted);margin:8px 0 2px}

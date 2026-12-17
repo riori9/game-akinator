@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://riori9.github.io/game-akinator/sitemap.xml
