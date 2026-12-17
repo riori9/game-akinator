@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゲームアキネイター | バグ魔人がゲームを当てる</title>
+<meta name="description" content="思い浮かべたゲームタイトルを、バグ魔人が質問だけで当てます。収録239本、スマホ対応。">
+<meta property="og:title" content="ゲームアキネイター">
+<meta property="og:description" content="思い浮かべたゲームを質問だけで当てる。何問で当てられるか挑戦してみて。">
+<meta name="theme-color" content="#171233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%237c5cff'/%3E%3Ccircle cx='38' cy='50' r='7' fill='%23fff'/%3E%3Ccircle cx='62' cy='50' r='7' fill='%23fff'/%3E%3Cpath d='M35 25 Q25 5 12 8 M65 25 Q75 5 88 8' stroke='%23ffd166' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="topbar">
+    <div class="logo">🎮 ゲームアキネイター</div>
+    <div class="top-actions">
+      <button id="btn-list" class="chip-btn" type="button">収録一覧</button>
+      <button id="btn-sound" class="chip-btn" type="button" aria-label="音のオンオフ">🔊</button>
+    </div>
+  </header>
+
+  <!-- スタート画面 -->
+  <section id="screen-start" class="screen">
+    <div class="mascot-area">
+      <div class="mascot" id="mascot-start"></div>
+      <div class="bubble">
+        <p class="bubble-main">ゲームを1本、思い浮かべてくれ。</p>
+        <p class="bubble-sub">わしが質問だけで当ててみせよう。<br>収録は <strong id="game-count">239</strong> 本じゃ。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h1>遊び方</h1>
+      <ol class="howto">
+        <li>好きなゲームタイトルを1本思い浮かべる</li>
+        <li>質問に「はい／いいえ」などで答える</li>
+        <li>バグ魔人がタイトルを当てる。外れたら質問が続く</li>
+      </ol>
+      <p class="note">わからない質問は「わからない」でOK。答えが曖昧でも大丈夫。</p>
+      <div class="mode-row" role="radiogroup" aria-label="質問数の上限">
+        <button class="mode-btn" data-limit="15" type="button">サクッと<br><small>15問まで</small></button>
+        <button class="mode-btn selected" data-limit="20" type="button">ふつう<br><small>20問まで</small></button>
+        <button class="mode-btn" data-limit="30" type="button">じっくり<br><small>30問まで</small></button>
+      </div>
+      <button id="btn-start" class="primary-btn" type="button">思い浮かべた！ スタート</button>
+      <p class="note center" id="learned-note"></p>
+    </div>
+    <p class="foot-note">※ 非公式のファンメイドです。各ゲームの権利は各メーカーに帰属します。</p>
+  </section>
+
+  <!-- 質問画面 -->
+  <section id="screen-question" class="screen hidden">
+    <div class="status-row">
+      <span id="q-number" class="status-pill">質問 1</span>
+      <span id="q-candidates" class="status-pill">候補 約239本</span>
+      <button id="btn-quit" class="status-pill ghost" type="button">やめる</button>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div class="confidence-row">
+      <span>魔人の自信</span>
+      <div class="confidence"><div id="confidence-bar"></div></div>
+      <span id="confidence-pct">0%</span>
+    </div>
+    <div class="mascot-area small">
+      <div class="mascot" id="mascot-q"></div>
+      <div class="bubble">
+        <p class="bubble-main" id="question-text">…</p>
+        <p class="bubble-sub" id="reaction-text"></p>
+      </div>
+    </div>
+    <div class="answers">
+      <button class="answer-btn yes" data-answer="yes" type="button">はい</button>
+      <button class="answer-btn probably" data-answer="probably_yes" type="button">たぶん、はい</button>
+      <button class="answer-btn unknown" data-answer="unknown" type="button">わからない</button>
+      <button class="answer-btn probably" data-answer="probably_no" type="button">たぶん、違う</button>
+      <button class="answer-btn no" data-answer="no" type="button">いいえ</button>
+    </div>
+    <div class="sub-actions">
+      <button id="btn-back" class="chip-btn" type="button">← 1つ戻る</button>
+      <button id="btn-guess-now" class="chip-btn accent" type="button">今すぐ当ててみて</button>
+    </div>
+  </section>
+
+  <!-- 推測画面 -->
+  <section id="screen-guess" class="screen hidden">
+    <div class="mascot-area small">
+      <div class="mascot excited" id="mascot-guess"></div>
+      <div class="bubble">
+        <p class="bubble-main" id="guess-lead">わかったぞ！</p>
+        <p class="bubble-sub" id="guess-sub">君が思い浮かべたのは…</p>
+      </div>
+    </div>
+    <div class="card guess-card">
+      <div class="guess-title" id="guess-title">？？？</div>
+      <div class="guess-meta" id="guess-meta"></div>
+      <p class="guess-hint" id="guess-hint"></p>
+      <div class="guess-prob" id="guess-prob"></div>
+    </div>
+    <div class="answers">
+      <button id="btn-correct" class="answer-btn yes big" type="button">🎉 当たった！</button>
+      <button id="btn-wrong" class="answer-btn no big" type="button">違う、それじゃない</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen hidden">
+    <div class="mascot-area small">
+      <div class="mascot" id="mascot-result"></div>
+      <div class="bubble">
+        <p class="bubble-main" id="result-title">結果</p>
+        <p class="bubble-sub" id="result-sub"></p>
+      </div>
+    </div>
+    <div class="card" id="result-card"></div>
+    <div class="answers">
+      <button id="btn-again" class="answer-btn yes big" type="button">もう1回遊ぶ</button>
+      <button id="btn-share" class="answer-btn probably big" type="button">結果をコピーしてシェア</button>
+    </div>
+    <details class="history-box">
+      <summary>質問の履歴を見る</summary>
+      <ol id="history-list"></ol>
+    </details>
+  </section>
+
+  <!-- 教える画面（負けた時） -->
+  <section id="screen-teach" class="screen hidden">
+    <div class="card">
+      <h1>正解を教えてくれ</h1>
+      <p class="note">教えてもらったゲームはこの端末に覚えて、次から候補に入れるぞ。</p>
+      <label class="field">ゲームタイトル
+        <input id="teach-title" type="text" placeholder="例：ぼくの好きなゲーム" maxlength="60">
+      </label>
+      <div class="field-row">
+        <label class="field">発売年
+          <input id="teach-year" type="number" min="1970" max="2035" placeholder="2024">
+        </label>
+        <label class="field">メーカー
+          <input id="teach-maker" type="text" placeholder="メーカー名" maxlength="30">
+        </label>
+      </div>
+      <p class="field-label">当てはまるものにチェック（ざっくりでOK）</p>
+      <div id="teach-tags" class="tag-grid"></div>
+      <button id="btn-teach-save" class="primary-btn" type="button">覚えさせる</button>
+      <button id="btn-teach-skip" class="chip-btn wide" type="button">教えずに終わる</button>
+    </div>
+  </section>
+</main>
+
+<!-- 収録一覧モーダル -->
+<div id="modal-list" class="modal hidden" role="dialog" aria-label="収録ゲーム一覧">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>収録ゲーム一覧 <span id="list-count"></span></h2>
+      <button id="btn-list-close" class="chip-btn" type="button">閉じる</button>
+    </div>
+    <input id="list-search" type="search" placeholder="タイトル・メーカーで検索">
+    <ul id="game-list"></ul>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="games.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
