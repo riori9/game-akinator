@@ -1,5 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
+// 教えてもらったゲームの送信先（Google Apps Script、Valash翻訳ログと同じ方式）。空なら送信しない
+const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbyIoon8Ktqf8_6mpLZs4CtXDwtW5Hfqs35XX47e4f4Lvo4fVpCUrKH-iiTNoltGqYRvwQ/exec";
 const ANSWER_LABEL = { yes:"はい", probably_yes:"たぶん、はい", unknown:"わからない", probably_no:"たぶん、違う", no:"いいえ" };
 const TEACH_TAGS = [
   ["japan","日本のゲーム"],["nintendo","任天堂"],["playstation","PlayStation"],["pc","PC"],["mobile","スマホ"],
@@ -56,6 +58,7 @@ function allGames() {
     ...(typeof GAMES_EXTRA_A !== "undefined" ? GAMES_EXTRA_A : []),
     ...(typeof GAMES_EXTRA_B !== "undefined" ? GAMES_EXTRA_B : []),
     ...(typeof GAMES_EXTRA_C !== "undefined" ? GAMES_EXTRA_C : []),
+    ...(typeof GAMES_SUBMISSIONS !== "undefined" ? GAMES_SUBMISSIONS : []),
   ];
   const seen = new Set();
   const merged = [...ALL_GAMES, ...extras, ...learned].filter(g => {
@@ -286,6 +289,13 @@ $("btn-teach-save").addEventListener("click", () => {
   const learned = loadLearned().filter(g => g[0] !== title);
   learned.push([title, year, maker, 2, tags.join(" "), "君が教えてくれたゲーム"]);
   saveLearned(learned);
+  if (SUBMIT_ENDPOINT) {
+    // 審査用に送信（失敗しても端末内の記憶は残る）
+    fetch(SUBMIT_ENDPOINT, {
+      method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ title, year, maker, tags, at: new Date().toISOString() })
+    }).catch(() => {});
+  }
   refreshCounts();
   fanfare();
   toast(`「${title}」を覚えたぞ！次から当てる`);
